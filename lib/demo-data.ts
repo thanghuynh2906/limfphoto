@@ -1,16 +1,16 @@
-import fs from "node:fs";
-import path from "node:path";
 import type { DemoImage } from "./media";
-import type { Profile, ProjectItem, ServiceItem, SiteSettings } from "@/sanity/lib/queries";
+import type { Profile, ProjectItem, ServiceItem, SiteSettings } from "./types";
 
-function demoAsset(name: string, caption?: string): DemoImage {
-  const dir = path.join(process.cwd(), "public", "demo");
-  for (const ext of ["jpg", "jpeg", "png", "webp", "svg"]) {
-    if (fs.existsSync(path.join(dir, `${name}.${ext}`))) {
-      return { url: `/demo/${name}.${ext}`, _key: `${name}-${ext}`, caption };
-    }
-  }
-  return { url: `/demo/${name}.svg`, _key: `${name}-fallback`, caption };
+const DEMO_URLS = {
+  hero: "/demo/hero.png",
+  couple: "/demo/couple.png",
+  prewedding: "/demo/prewedding.png",
+  portrait: "/demo/portrait.png",
+  lifestyle: "/demo/lifestyle.png",
+} as const;
+
+function demoAsset(name: keyof typeof DEMO_URLS, caption?: string): DemoImage {
+  return { url: DEMO_URLS[name], _key: `${name}-demo`, caption };
 }
 
 export function getDemoSettings(): SiteSettings {

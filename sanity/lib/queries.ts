@@ -1,57 +1,9 @@
 import { client } from "./client";
-import type { GalleryImage, MediaImage } from "@/lib/media";
 import { getDemoProfile, getDemoProjects, getDemoServices, getDemoSettings } from "@/lib/demo-data";
+import { CATEGORY_LABELS, type GalleryImage, type MediaImage, type Profile, type ProjectItem, type ServiceItem, type SiteSettings } from "@/lib/types";
 
-export type { GalleryImage, MediaImage };
-
-export interface SiteSettings {
-  heroTitle?: string;
-  heroSubtitle?: string;
-  heroImage?: MediaImage;
-}
-
-export interface Profile {
-  displayName?: string;
-  tagline?: string;
-  avatar?: MediaImage;
-  shortBio?: string;
-  fullBio?: string;
-  location?: string;
-  email?: string;
-  phone?: string;
-  zaloUrl?: string;
-  instagramMain?: string;
-  instagramSecondary?: string;
-}
-
-export interface ServiceItem {
-  _id: string;
-  title: string;
-  subtitle?: string;
-  coverImage?: MediaImage;
-  priceNote?: string;
-  description?: string;
-  deliverables?: string[];
-}
-
-export interface ProjectItem {
-  _id: string;
-  title: string;
-  slug: string;
-  category: string;
-  year?: string;
-  location?: string;
-  story?: string;
-  coverImage?: MediaImage;
-  gallery?: GalleryImage[];
-}
-
-export const CATEGORY_LABELS: Record<string, string> = {
-  couple: "Couple & Intimate",
-  prewedding: "Pre-wedding & Elopement",
-  portrait: "Portrait & Editorial",
-  lifestyle: "Space, Lifestyle & F&B",
-};
+export { CATEGORY_LABELS };
+export type { GalleryImage, MediaImage, Profile, ProjectItem, ServiceItem, SiteSettings };
 
 export async function getSiteData(): Promise<{ settings: SiteSettings; profile: Profile }> {
   try {

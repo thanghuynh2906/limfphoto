@@ -1,13 +1,13 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getMediaUrl } from "@/lib/media";
-import { CATEGORY_LABELS, type ProjectItem } from "@/sanity/lib/queries";
+import { CATEGORY_LABELS, type ProjectItem } from "@/lib/types";
 
 const TABS = [
-  { value: "all", label: "Tất cả" },
+  { value: "all", label: "Táº¥t cáº£" },
   { value: "couple", label: "Couple & Intimate" },
   { value: "prewedding", label: "Pre-wedding" },
   { value: "portrait", label: "Portrait" },
@@ -37,7 +37,7 @@ export default function ProjectGrid({ projects }: { projects: ProjectItem[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="py-16 text-center text-sm text-taupe">Chưa có dự án trong mục này.</p>
+        <p className="py-16 text-center text-sm text-taupe">ChÆ°a cÃ³ dá»± Ã¡n trong má»¥c nÃ y.</p>
       ) : (
         <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((project) => {
@@ -63,7 +63,7 @@ export default function ProjectGrid({ projects }: { projects: ProjectItem[] }) {
                 </div>
                 <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-taupe">
                   {CATEGORY_LABELS[project.category] || project.category}
-                  {project.location ? ` · ${project.location}` : ""}
+                  {project.location ? ` Â· ${project.location}` : ""}
                 </p>
               </Link>
             );
