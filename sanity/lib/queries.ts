@@ -5,17 +5,33 @@ import type { GalleryImage, MediaImage, Profile, ProjectItem, ServiceItem, SiteS
 export type { GalleryImage, MediaImage, Profile, ProjectItem, ServiceItem, SiteSettings };
 
 export async function getSiteData(): Promise<{ settings: SiteSettings; profile: Profile }> {
+  const demoSettings = getDemoSettings();
+  const demoProfile = getDemoProfile();
   try {
     const [settings, profile] = await Promise.all([
       client.fetch(`*[_type == "siteSettings"][0]`),
       client.fetch(`*[_type == "profile"][0]`),
     ]);
     return {
-      settings: settings || getDemoSettings(),
-      profile: profile || getDemoProfile(),
+      settings: settings
+        ? {
+            ...demoSettings,
+            ...settings,
+            heroImage: settings.heroImage || demoSettings.heroImage,
+            heroTitle: settings.heroTitle || demoSettings.heroTitle,
+            heroSubtitle: settings.heroSubtitle || demoSettings.heroSubtitle,
+          }
+        : demoSettings,
+      profile: profile
+        ? {
+            ...demoProfile,
+            ...profile,
+            avatar: profile.avatar || demoProfile.avatar,
+          }
+        : demoProfile,
     };
   } catch {
-    return { settings: getDemoSettings(), profile: getDemoProfile() };
+    return { settings: demoSettings, profile: demoProfile };
   }
 }
 

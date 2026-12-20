@@ -2,12 +2,39 @@ import type { GalleryImage, MediaImage } from "./media";
 
 export type { GalleryImage, MediaImage };
 
+export interface FooterLinkItem {
+  _key?: string;
+  label?: string;
+  url?: string;
+}
+
 export interface SiteSettings {
   heroTitle?: string;
   heroTitleEn?: string;
   heroSubtitle?: string;
   heroSubtitleEn?: string;
   heroImage?: MediaImage;
+  fontStyle?: "editorial" | "modern" | "classic";
+  footerLayout?: "three-col" | "two-col" | "centered";
+  footerTheme?: "espresso" | "sand" | "paper" | "forest" | "earth";
+  footerBgColor?: string;
+  footerTextColor?: string;
+  footerBrandName?: string;
+  footerDescription?: string;
+  footerDescriptionEn?: string;
+  footerAddress?: string;
+  footerAddressEn?: string;
+  footerExploreTitle?: string;
+  footerExploreTitleEn?: string;
+  footerConnectTitle?: string;
+  footerConnectTitleEn?: string;
+  footerShowInstagramMain?: boolean;
+  footerShowInstagramSecondary?: boolean;
+  footerShowEmail?: boolean;
+  footerShowZalo?: boolean;
+  footerShowMessenger?: boolean;
+  footerExtraLinks?: FooterLinkItem[];
+  footerCopyright?: string;
 }
 
 export interface Profile {

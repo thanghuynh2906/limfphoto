@@ -4,14 +4,18 @@ import FloatingContact from "@/components/FloatingContact";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { getSiteData } from "@/sanity/lib/queries";
 
+export const revalidate = 60;
+
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const { profile } = await getSiteData();
+  const { settings, profile } = await getSiteData();
+  const fontStyle = settings.fontStyle || "editorial";
+
   return (
     <LanguageProvider>
-      <div className="flex min-h-screen flex-col">
+      <div data-font-style={fontStyle} className="flex min-h-screen flex-col">
         <Navbar />
         <main className="flex-1">{children}</main>
-        <Footer profile={profile} />
+        <Footer profile={profile} settings={settings} />
         <FloatingContact profile={profile} />
       </div>
     </LanguageProvider>
