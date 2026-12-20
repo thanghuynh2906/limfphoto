@@ -1,9 +1,9 @@
 import { urlFor } from "@/sanity/lib/image";
 
 export type SanityImage = Parameters<typeof urlFor>[0];
-export type DemoImage = { url: string; _key?: string; caption?: string };
+export type DemoImage = { url: string; _key?: string; caption?: string; captionEn?: string };
 export type MediaImage = SanityImage | DemoImage;
-export type GalleryImage = (SanityImage & { _key?: string; caption?: string }) | DemoImage;
+export type GalleryImage = (SanityImage & { _key?: string; caption?: string; captionEn?: string }) | DemoImage;
 
 export function getMediaUrl(source: MediaImage | null | undefined, width = 1200, quality = 85): string {
   if (!source) return "";

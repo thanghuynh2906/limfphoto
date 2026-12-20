@@ -1,8 +1,7 @@
 import { client } from "./client";
 import { getDemoProfile, getDemoProjects, getDemoServices, getDemoSettings } from "@/lib/demo-data";
-import { CATEGORY_LABELS, type GalleryImage, type MediaImage, type Profile, type ProjectItem, type ServiceItem, type SiteSettings } from "@/lib/types";
+import type { GalleryImage, MediaImage, Profile, ProjectItem, ServiceItem, SiteSettings } from "@/lib/types";
 
-export { CATEGORY_LABELS };
 export type { GalleryImage, MediaImage, Profile, ProjectItem, ServiceItem, SiteSettings };
 
 export async function getSiteData(): Promise<{ settings: SiteSettings; profile: Profile }> {
@@ -24,7 +23,7 @@ export async function getFeaturedProjects(): Promise<ProjectItem[]> {
   try {
     const data = await client.fetch(
       `*[_type == "project" && featured == true] | order(_createdAt desc)[0...6] {
-        _id, title, "slug": slug.current, category, year, location, coverImage
+        _id, title, titleEn, "slug": slug.current, category, year, location, locationEn, coverImage
       }`
     );
     return data?.length ? data : getDemoProjects();
@@ -37,7 +36,7 @@ export async function getAllProjects(): Promise<ProjectItem[]> {
   try {
     const data = await client.fetch(
       `*[_type == "project"] | order(_createdAt desc) {
-        _id, title, "slug": slug.current, category, year, location, coverImage
+        _id, title, titleEn, "slug": slug.current, category, year, location, locationEn, coverImage
       }`
     );
     return data?.length ? data : getDemoProjects();
@@ -50,13 +49,13 @@ export async function getProjectBySlug(slug: string): Promise<ProjectItem | null
   try {
     const data = await client.fetch(
       `*[_type == "project" && slug.current == $slug][0] {
-        _id, title, "slug": slug.current, category, year, location, story, coverImage, gallery
+        _id, title, titleEn, "slug": slug.current, category, year, location, locationEn, story, storyEn, coverImage, gallery
       }`,
       { slug }
     );
     if (data) return data;
   } catch {
-    // Fallback to demo below
+    // Fallback demo
   }
   return getDemoProjects().find((p) => p.slug === slug) || null;
 }
@@ -65,7 +64,7 @@ export async function getServices(): Promise<ServiceItem[]> {
   try {
     const data = await client.fetch(
       `*[_type == "service"] | order(order asc) {
-        _id, title, subtitle, coverImage, priceNote, description, deliverables
+        _id, title, titleEn, subtitle, subtitleEn, coverImage, priceNote, priceNoteEn, description, descriptionEn, deliverables, deliverablesEn
       }`
     );
     return data?.length ? data : getDemoServices();

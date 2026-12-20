@@ -4,9 +4,12 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { getMediaUrl, type GalleryImage } from "@/lib/media";
+import { pickLang } from "@/lib/i18n";
+import { useLanguage } from "./LanguageProvider";
 
 export default function ProjectGallery({ images, title }: { images: GalleryImage[]; title: string }) {
   const [index, setIndex] = useState<number | null>(null);
+  const { lang } = useLanguage();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -24,6 +27,7 @@ export default function ProjectGallery({ images, title }: { images: GalleryImage
       <div className="columns-1 gap-6 space-y-6 sm:columns-2">
         {images.map((img, idx) => {
           const src = getMediaUrl(img, 1400, 88);
+          const cap = pickLang(lang, img.caption, img.captionEn);
           return (
             <figure
               key={img._key || idx}
@@ -33,13 +37,13 @@ export default function ProjectGallery({ images, title }: { images: GalleryImage
               {src && (
                 <Image
                   src={src}
-                  alt={img.caption || `${title} - ${idx + 1}`}
+                  alt={cap || `${title} - ${idx + 1}`}
                   width={1400}
                   height={1750}
                   className="h-auto w-full object-cover transition duration-500 hover:opacity-95"
                 />
               )}
-              {img.caption && <figcaption className="px-2 py-2 text-xs text-taupe">{img.caption}</figcaption>}
+              {cap && <figcaption className="px-2 py-2 text-xs text-taupe">{cap}</figcaption>}
             </figure>
           );
         })}
@@ -51,6 +55,7 @@ export default function ProjectGallery({ images, title }: { images: GalleryImage
           onClick={() => setIndex(null)}
         >
           <button
+            type="button"
             onClick={() => setIndex(null)}
             className="absolute right-6 top-6 text-paper/80 hover:text-paper"
             aria-label="Đóng"
@@ -59,6 +64,7 @@ export default function ProjectGallery({ images, title }: { images: GalleryImage
           </button>
 
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               setIndex((index - 1 + images.length) % images.length);
@@ -73,16 +79,19 @@ export default function ProjectGallery({ images, title }: { images: GalleryImage
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={getMediaUrl(images[index], 2000, 92)}
-              alt={images[index].caption || title}
+              alt={pickLang(lang, images[index].caption, images[index].captionEn) || title}
               className="max-h-[85vh] w-auto object-contain"
             />
-            <p className="mt-3 text-center text-xs text-paper/65">
+            <p className="mt-3 text-center text-xs text-paper/70">
               {index + 1} / {images.length}
-              {images[index].caption ? ` — ${images[index].caption}` : ""}
+              {pickLang(lang, images[index].caption, images[index].captionEn)
+                ? ` — ${pickLang(lang, images[index].caption, images[index].captionEn)}`
+                : ""}
             </p>
           </div>
 
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               setIndex((index + 1) % images.length);
