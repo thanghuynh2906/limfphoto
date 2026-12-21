@@ -1,211 +1,215 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Mail, MessageCircle, Check, Copy } from "lucide-react";
-import type { Profile } from "@/lib/types";
+import { useState } from "react";
+import { Mail, MessageCircle, CheckCircle2, AlertCircle } from "lucide-react";
+import type { Profile, ServiceItem } from "@/lib/types";
+import { pickLang } from "@/lib/i18n";
 import { useLanguage } from "./LanguageProvider";
 
-function getZaloLink(profile: Profile): string {
-  if (profile.zaloUrl && profile.zaloUrl !== "https://zalo.me/") {
-    return profile.zaloUrl;
-  }
-  const digits = (profile.phone || "").replace(/\D/g, "");
-  return digits.length >= 9 ? `https://zalo.me/${digits}` : "https://zalo.me/";
-}
-
-export default function BookingForm({ profile }: { profile: Profile }) {
-  const { lang, t } = useLanguage();
+export default function BookingForm({
+  profile,
+  services = [],
+}: {
+  profile?: Profile | null;
+  services?: ServiceItem[];
+}) {
+  const { lang } = useLanguage();
+  const isEn = lang === "en";
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [service, setService] = useState("couple");
+  const [service, setService] = useState("");
   const [date, setDate] = useState("");
   const [location, setLocation] = useState("");
   const [message, setMessage] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [lastFormatted, setLastFormatted] = useState("");
-  const [copied, setCopied] = useState(false);
 
-  const serviceOptions = [
-    { value: "couple", label: t.categories.couple },
-    { value: "prewedding", label: t.categories.prewedding },
-    { value: "portrait", label: t.categories.portrait },
-    { value: "lifestyle", label: t.categories.lifestyle },
-    { value: "other", label: t.booking.otherService },
-  ];
+  const digits = (profile?.phone || "").replace(/\D/g, "");
+  const zaloHref =
+    profile?.zaloUrl && profile.zaloUrl !== "https://zalo.me/"
+      ? profile.zaloUrl
+      : digits.length >= 9
+        ? `https://zalo.me/${digits}`
+        : "https://zalo.me/0349173392";
 
-  const getServiceLabel = () => serviceOptions.find((o) => o.value === service)?.label || service;
-
-  const buildBookingText = () => {
-    const lines =
-      lang === "vi"
-        ? [
-            "Xin chào limfphoto, mình muốn đặt lịch chụp với thông tin sau:",
-            `- Họ tên: ${name.trim()}`,
-            `- SĐT / Zalo: ${phone.trim()}`,
-            email.trim() ? `- Email: ${email.trim()}` : null,
-            `- Hạng mục: ${getServiceLabel()}`,
-            date ? `- Ngày dự kiến: ${date}` : null,
-            location.trim() ? `- Địa điểm: ${location.trim()}` : null,
-            message.trim() ? `- Ý tưởng / Ghi chú: ${message.trim()}` : null,
-          ]
-        : [
-            "Hello limfphoto, I would like to inquire about a photo session:",
-            `- Name: ${name.trim()}`,
-            `- Phone / Zalo: ${phone.trim()}`,
-            email.trim() ? `- Email: ${email.trim()}` : null,
-            `- Session type: ${getServiceLabel()}`,
-            date ? `- Preferred date: ${date}` : null,
-            location.trim() ? `- Location: ${location.trim()}` : null,
-            message.trim() ? `- Notes: ${message.trim()}` : null,
-          ];
-    return lines.filter(Boolean).join("\n");
+  const validateBasic = () => {
+    if (!name.trim() || !phone.trim()) {
+      setStatus({
+        type: "error",
+        text: isEn
+          ? "Please enter your name and phone/Zalo number."
+          : "Vui lòng nhập họ tên và số điện thoại / Zalo để mình liên hệ lại.",
+      });
+      return false;
+    }
+    return true;
   };
 
-  const handleEmailSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSendEmail = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus(null);
+    if (!validateBasic()) return;
 
-    if (!name.trim() || !phone.trim()) {
-      setStatus({ type: "error", text: t.booking.missingRequired });
-      return;
-    }
-
-    const formatted = buildBookingText();
-    setLastFormatted(formatted);
     setSubmitting(true);
-
+    setStatus(null);
     try {
       const res = await fetch("/api/booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          phone,
-          email,
-          service: getServiceLabel(),
-          date,
-          location,
-          message,
-        }),
+        body: JSON.stringify({ name, phone, email, service, date, location, message }),
       });
-      const data = (await res.json()) as { ok?: boolean; mode?: "email" | "mailto" };
+      const data = (await res.json()) as { ok?: boolean; error?: string };
 
-      if (res.ok && data.mode === "email") {
-        setStatus({ type: "success", text: t.booking.emailSuccess });
+      if (res.ok && data.ok) {
+        setStatus({
+          type: "success",
+          text: isEn
+            ? "Thank you! Your inquiry has been sent. I will get back to you shortly."
+            : "Đã gửi yêu cầu thành công! Mình sẽ phản hồi bạn trong thời gian sớm nhất.",
+        });
         setName("");
         setPhone("");
         setEmail("");
+        setService("");
         setDate("");
         setLocation("");
         setMessage("");
-      } else if (res.ok && data.mode === "mailto") {
-        const targetEmail = profile.email || "booking@limfphoto.vn";
-        const subject = encodeURIComponent(`[limfphoto] Đặt lịch chụp — ${name.trim()}`);
-        const body = encodeURIComponent(formatted);
-        window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
-        setStatus({ type: "success", text: t.booking.mailtoOpened });
       } else {
-        setStatus({ type: "error", text: t.booking.errorGeneric });
+        setStatus({
+          type: "error",
+          text:
+            data.error ||
+            (isEn
+              ? "Could not send email right now. Please try Zalo instead."
+              : "Chưa gửi được qua Email lúc này. Bạn có thể bấm Gửi qua Zalo nhé."),
+        });
       }
     } catch {
-      setStatus({ type: "error", text: t.booking.errorGeneric });
+      setStatus({
+        type: "error",
+        text: isEn
+          ? "Network error. Please try again or reach out via Zalo."
+          : "Lỗi kết nối mạng. Vui lòng thử lại hoặc gửi qua Zalo.",
+      });
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleZaloSubmit = async () => {
-    setStatus(null);
-    if (!name.trim() || !phone.trim()) {
-      setStatus({ type: "error", text: t.booking.missingRequired });
-      return;
-    }
+  const handleSendZalo = async () => {
+    if (!validateBasic()) return;
 
-    const formatted = buildBookingText();
-    setLastFormatted(formatted);
+    const summary = [
+      "Chào limfphoto, mình muốn đặt lịch chụp:",
+      `- Họ tên: ${name.trim()}`,
+      `- SĐT/Zalo: ${phone.trim()}`,
+      email.trim() ? `- Email: ${email.trim()}` : null,
+      service.trim() ? `- Hạng mục: ${service.trim()}` : null,
+      date.trim() ? `- Ngày dự kiến: ${date.trim()}` : null,
+      location.trim() ? `- Địa điểm: ${location.trim()}` : null,
+      message.trim() ? `- Ghi chú: ${message.trim()}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
 
     try {
-      await navigator.clipboard.writeText(formatted);
+      await navigator.clipboard.writeText(summary);
+      setStatus({
+        type: "success",
+        text: isEn
+          ? "Booking details copied! Just paste (Ctrl+V) into the Zalo chat window."
+          : "Đã sao chép sẵn thông tin đặt lịch! Bạn chỉ cần Dán (Paste) vào khung chat Zalo vừa mở nhé.",
+      });
     } catch {
-      // Trình duyệt chặn clipboard sẽ dùng hộp copy bên dưới
+      setStatus({
+        type: "success",
+        text: isEn
+          ? "Opening Zalo chat..."
+          : "Đang mở khung chat Zalo...",
+      });
     }
 
-    const zaloLink = getZaloLink(profile);
-    window.open(zaloLink, "_blank", "noopener,noreferrer");
-    setStatus({ type: "success", text: t.booking.zaloSuccess });
-  };
-
-  const handleCopyAgain = async () => {
-    if (!lastFormatted) return;
-    try {
-      await navigator.clipboard.writeText(lastFormatted);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignore
-    }
+    window.open(zaloHref, "_blank", "noopener,noreferrer");
   };
 
   const inputClass =
-    "mt-1.5 w-full border border-ink/20 bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-taupe/60 focus:border-amber-accent focus:outline-none transition";
+    "w-full rounded-lg border border-ink/15 bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-taupe/60 transition-colors focus:border-amber-accent focus:outline-none";
+  const labelClass = "mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-taupe";
 
   return (
-    <form onSubmit={handleEmailSubmit} className="border border-ink/15 bg-paper p-6 sm:p-8">
-      <h3 className="font-serif text-2xl text-ink">{t.booking.formTitle}</h3>
-
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+    <form onSubmit={handleSendEmail} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="text-[11px] uppercase tracking-[0.16em] text-taupe">{t.booking.nameLabel}</label>
+          <label className={labelClass}>{isEn ? "Full Name *" : "Họ và tên *"}</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder={t.booking.namePlaceholder}
+            placeholder={isEn ? "Your name" : "Nguyễn Văn A"}
             className={inputClass}
             required
           />
         </div>
 
         <div>
-          <label className="text-[11px] uppercase tracking-[0.16em] text-taupe">{t.booking.phoneLabel}</label>
+          <label className={labelClass}>{isEn ? "Phone / Zalo *" : "Số điện thoại / Zalo *"}</label>
           <input
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder={t.booking.phonePlaceholder}
+            placeholder="09xx xxx xxx"
             className={inputClass}
             required
           />
         </div>
+      </div>
 
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="text-[11px] uppercase tracking-[0.16em] text-taupe">{t.booking.emailLabel}</label>
+          <label className={labelClass}>Email</label>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder={t.booking.emailPlaceholder}
+            placeholder="you@example.com"
             className={inputClass}
           />
         </div>
 
         <div>
-          <label className="text-[11px] uppercase tracking-[0.16em] text-taupe">{t.booking.serviceLabel}</label>
-          <select value={service} onChange={(e) => setService(e.target.value)} className={inputClass}>
-            {serviceOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
+          <label className={labelClass}>{isEn ? "Session Type" : "Hạng mục chụp"}</label>
+          <select
+            value={service}
+            onChange={(e) => setService(e.target.value)}
+            className={inputClass}
+          >
+            <option value="">{isEn ? "Select a session..." : "Chọn hạng mục..."}</option>
+            {services.length > 0 ? (
+              services.map((s) => {
+                const title = pickLang(lang, s.title, s.titleEn) || s.title;
+                return (
+                  <option key={s._id} value={title}>
+                    {title}
+                  </option>
+                );
+              })
+            ) : (
+              <>
+                <option value="Couple">Couple / Đời thường</option>
+                <option value="Pre-wedding">Ảnh cưới & Pre-wedding</option>
+                <option value="Portrait">Chân dung / Portrait</option>
+                <option value="Lifestyle & F&B">Không gian, Đời sống & F&B</option>
+              </>
+            )}
           </select>
         </div>
+      </div>
 
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="text-[11px] uppercase tracking-[0.16em] text-taupe">{t.booking.dateLabel}</label>
+          <label className={labelClass}>{isEn ? "Preferred Date" : "Ngày dự kiến"}</label>
           <input
             type="date"
             value={date}
@@ -215,69 +219,76 @@ export default function BookingForm({ profile }: { profile: Profile }) {
         </div>
 
         <div>
-          <label className="text-[11px] uppercase tracking-[0.16em] text-taupe">{t.booking.locationLabel}</label>
+          <label className={labelClass}>{isEn ? "Location" : "Địa điểm dự kiến"}</label>
           <input
             type="text"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
-            placeholder={t.booking.locationPlaceholder}
+            placeholder={isEn ? "Da Lat, HCMC..." : "Đà Lạt, TP.HCM..."}
             className={inputClass}
           />
         </div>
       </div>
 
-      <div className="mt-4">
-        <label className="text-[11px] uppercase tracking-[0.16em] text-taupe">{t.booking.messageLabel}</label>
+      <div>
+        <label className={labelClass}>{isEn ? "Your Story / Notes" : "Chia sẻ thêm về buổi chụp"}</label>
         <textarea
           rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder={t.booking.messagePlaceholder}
+          placeholder={
+            isEn
+              ? "Tell me about your vision, vibe, or any questions..."
+              : "Phong cách bạn thích, số lượng người, khung giờ mong muốn..."
+          }
           className={inputClass}
         />
       </div>
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+      {status && (
+        <div
+          className={`flex items-start gap-2.5 rounded-lg border px-3.5 py-3 text-xs leading-relaxed ${
+            status.type === "success"
+              ? "border-emerald-700/20 bg-emerald-50/70 text-emerald-900"
+              : "border-red-700/20 bg-red-50/70 text-red-900"
+          }`}
+        >
+          {status.type === "success" ? (
+            <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
+          ) : (
+            <AlertCircle size={16} className="mt-0.5 shrink-0" />
+          )}
+          <span>{status.text}</span>
+        </div>
+      )}
+
+      <div className="grid gap-3 pt-2 sm:grid-cols-2">
         <button
           type="submit"
           disabled={submitting}
-          className="flex flex-1 items-center justify-center gap-2 bg-espresso px-5 py-3.5 text-xs uppercase tracking-[0.16em] text-paper transition hover:bg-amber-accent disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-full bg-espresso px-5 py-3 text-xs font-medium uppercase tracking-[0.14em] text-paper transition-colors hover:bg-amber-accent disabled:opacity-60"
         >
           <Mail size={15} />
-          <span>{submitting ? t.booking.sending : t.booking.submitEmail}</span>
+          <span>
+            {submitting
+              ? isEn
+                ? "Sending..."
+                : "Đang gửi..."
+              : isEn
+                ? "Send via Email"
+                : "Gửi qua Email"}
+          </span>
         </button>
 
         <button
           type="button"
-          onClick={handleZaloSubmit}
-          className="flex flex-1 items-center justify-center gap-2 border border-ink bg-sand/40 px-5 py-3.5 text-xs uppercase tracking-[0.16em] text-ink transition hover:bg-espresso hover:text-paper"
+          onClick={handleSendZalo}
+          className="flex items-center justify-center gap-2 rounded-full border border-espresso/25 bg-transparent px-5 py-3 text-xs font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-amber-accent hover:text-amber-accent"
         >
           <MessageCircle size={15} />
-          <span>{t.booking.submitZalo}</span>
+          <span>{isEn ? "Send via Zalo" : "Gửi qua Zalo"}</span>
         </button>
       </div>
-
-      {status && (
-        <div
-          className={`mt-5 border p-4 text-sm leading-relaxed ${
-            status.type === "success"
-              ? "border-amber-accent/40 bg-sand/50 text-ink"
-              : "border-red-800/30 bg-red-50/70 text-red-900"
-          }`}
-        >
-          <p>{status.text}</p>
-          {status.type === "success" && lastFormatted && (
-            <button
-              type="button"
-              onClick={handleCopyAgain}
-              className="mt-3 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-amber-accent hover:underline"
-            >
-              {copied ? <Check size={14} /> : <Copy size={14} />}
-              <span>{copied ? t.booking.copied : t.booking.copyMessage}</span>
-            </button>
-          )}
-        </div>
-      )}
     </form>
   );
 }
