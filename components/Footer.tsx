@@ -6,11 +6,11 @@ import { pickLang } from "@/lib/i18n";
 import { useLanguage } from "./LanguageProvider";
 
 const THEME_PALETTES: Record<string, { bg: string; text: string; border: string }> = {
-  espresso: { bg: "#1A1715", text: "#F5F1EA", border: "rgba(245, 241, 234, 0.14)" },
-  sand: { bg: "#EAE3D7", text: "#1F1C19", border: "rgba(31, 28, 25, 0.14)" },
-  paper: { bg: "#F5F1EA", text: "#1F1C19", border: "rgba(31, 28, 25, 0.14)" },
-  forest: { bg: "#1F2A24", text: "#F5F1EA", border: "rgba(245, 241, 234, 0.14)" },
-  earth: { bg: "#3A2E28", text: "#F5F1EA", border: "rgba(245, 241, 234, 0.14)" },
+  espresso: { bg: "#231B16", text: "#F4EFE8", border: "rgba(244, 239, 232, 0.16)" },
+  sand: { bg: "#E8DFD3", text: "#231B16", border: "rgba(35, 27, 22, 0.16)" },
+  paper: { bg: "#F4EFE8", text: "#231B16", border: "rgba(35, 27, 22, 0.16)" },
+  forest: { bg: "#24302A", text: "#F4EFE8", border: "rgba(244, 239, 232, 0.16)" },
+  earth: { bg: "#4A3226", text: "#F4EFE8", border: "rgba(244, 239, 232, 0.16)" },
 };
 
 function isValidColor(v?: string): boolean {
@@ -26,7 +26,7 @@ export default function Footer({
 }) {
   const { lang, t } = useLanguage();
 
-  const palette = THEME_PALETTES[settings?.footerTheme || "espresso"] || THEME_PALETTES.espresso;
+  const palette = THEME_PALETTES[settings?.footerTheme || "earth"] || THEME_PALETTES.earth;
   const bg = isValidColor(settings?.footerBgColor) ? settings!.footerBgColor!.trim() : palette.bg;
   const text = isValidColor(settings?.footerTextColor) ? settings!.footerTextColor!.trim() : palette.text;
   const layout = settings?.footerLayout || "three-col";
@@ -92,24 +92,24 @@ export default function Footer({
     <footer style={{ backgroundColor: bg, color: text, borderTop: `1px solid ${palette.border}` }}>
       {layout === "centered" ? (
         <div className="mx-auto max-w-4xl px-6 py-16 text-center">
-          <p className="font-serif text-3xl">{brandName}</p>
-          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed opacity-75">{description}</p>
-          {address && <p className="mt-2 text-xs opacity-60">{address}</p>}
+          <p className="font-serif text-3xl tracking-tight">{brandName}</p>
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed opacity-80">{description}</p>
+          {address && <p className="mt-2 text-xs opacity-65">{address}</p>}
 
-          <div className="mt-8 flex flex-wrap justify-center gap-6 text-xs uppercase tracking-[0.16em] opacity-85">
-            <Link href="/projects" className="hover:opacity-100 hover:underline">{t.footer.projectsLink}</Link>
-            <Link href="/services" className="hover:opacity-100 hover:underline">{t.footer.servicesLink}</Link>
-            <Link href="/about" className="hover:opacity-100 hover:underline">{t.footer.aboutLink}</Link>
+          <div className="mt-8 flex flex-wrap justify-center gap-6 text-xs uppercase tracking-[0.16em] opacity-90">
+            <Link href="/projects" className="hover:text-[#D89A72]">{t.footer.projectsLink}</Link>
+            <Link href="/services" className="hover:text-[#D89A72]">{t.footer.servicesLink}</Link>
+            <Link href="/about" className="hover:text-[#D89A72]">{t.footer.aboutLink}</Link>
           </div>
 
-          <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm opacity-80">
+          <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm opacity-85">
             {connectItems.map((item) => (
               <a
                 key={`${item.label}-${item.href}`}
                 href={item.href}
                 target={item.external ? "_blank" : undefined}
                 rel={item.external ? "noreferrer" : undefined}
-                className="hover:opacity-100 hover:underline"
+                className="hover:text-[#D89A72]"
               >
                 {item.label}
               </a>
@@ -119,31 +119,31 @@ export default function Footer({
       ) : layout === "two-col" ? (
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-12">
           <div className="md:col-span-6">
-            <p className="font-serif text-3xl">{brandName}</p>
-            <p className="mt-3 max-w-md text-sm leading-relaxed opacity-75">{description}</p>
-            {address && <p className="mt-3 text-xs opacity-60">{address}</p>}
+            <p className="font-serif text-3xl tracking-tight">{brandName}</p>
+            <p className="mt-3 max-w-md text-sm leading-relaxed opacity-80">{description}</p>
+            {address && <p className="mt-3 text-xs opacity-65">{address}</p>}
           </div>
 
           <div className="grid gap-8 sm:grid-cols-2 md:col-span-6">
             <div className="space-y-2 text-sm">
-              <p className="text-[11px] uppercase tracking-[0.2em] opacity-55">{exploreTitle}</p>
-              <div className="flex flex-col gap-2 pt-1 opacity-85">
-                <Link href="/projects" className="hover:opacity-100 hover:underline">{t.footer.projectsLink}</Link>
-                <Link href="/services" className="hover:opacity-100 hover:underline">{t.footer.servicesLink}</Link>
-                <Link href="/about" className="hover:opacity-100 hover:underline">{t.footer.aboutLink}</Link>
+              <p className="text-[11px] uppercase tracking-[0.2em] text-[#D89A72]">{exploreTitle}</p>
+              <div className="flex flex-col gap-2 pt-1 opacity-90">
+                <Link href="/projects" className="hover:text-[#D89A72]">{t.footer.projectsLink}</Link>
+                <Link href="/services" className="hover:text-[#D89A72]">{t.footer.servicesLink}</Link>
+                <Link href="/about" className="hover:text-[#D89A72]">{t.footer.aboutLink}</Link>
               </div>
             </div>
 
             <div className="space-y-2 text-sm">
-              <p className="text-[11px] uppercase tracking-[0.2em] opacity-55">{connectTitle}</p>
-              <div className="flex flex-col gap-2 pt-1 opacity-85">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-[#D89A72]">{connectTitle}</p>
+              <div className="flex flex-col gap-2 pt-1 opacity-90">
                 {connectItems.map((item) => (
                   <a
                     key={`${item.label}-${item.href}`}
                     href={item.href}
                     target={item.external ? "_blank" : undefined}
                     rel={item.external ? "noreferrer" : undefined}
-                    className="hover:opacity-100 hover:underline"
+                    className="hover:text-[#D89A72]"
                   >
                     {item.label}
                   </a>
@@ -155,30 +155,30 @@ export default function Footer({
       ) : (
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-3">
           <div>
-            <p className="font-serif text-3xl">{brandName}</p>
-            <p className="mt-3 text-sm leading-relaxed opacity-75">{description}</p>
-            {address && <p className="mt-3 text-xs opacity-60">{address}</p>}
+            <p className="font-serif text-3xl tracking-tight">{brandName}</p>
+            <p className="mt-3 text-sm leading-relaxed opacity-80">{description}</p>
+            {address && <p className="mt-3 text-xs opacity-65">{address}</p>}
           </div>
 
           <div className="space-y-2 text-sm">
-            <p className="text-[11px] uppercase tracking-[0.2em] opacity-55">{exploreTitle}</p>
-            <div className="flex flex-col gap-2 pt-1 opacity-85">
-              <Link href="/projects" className="hover:opacity-100 hover:underline">{t.footer.projectsLink}</Link>
-              <Link href="/services" className="hover:opacity-100 hover:underline">{t.footer.servicesLink}</Link>
-              <Link href="/about" className="hover:opacity-100 hover:underline">{t.footer.aboutLink}</Link>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#D89A72]">{exploreTitle}</p>
+            <div className="flex flex-col gap-2 pt-1 opacity-90">
+              <Link href="/projects" className="hover:text-[#D89A72]">{t.footer.projectsLink}</Link>
+              <Link href="/services" className="hover:text-[#D89A72]">{t.footer.servicesLink}</Link>
+              <Link href="/about" className="hover:text-[#D89A72]">{t.footer.aboutLink}</Link>
             </div>
           </div>
 
           <div className="space-y-2 text-sm">
-            <p className="text-[11px] uppercase tracking-[0.2em] opacity-55">{connectTitle}</p>
-            <div className="flex flex-col gap-2 pt-1 opacity-85">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#D89A72]">{connectTitle}</p>
+            <div className="flex flex-col gap-2 pt-1 opacity-90">
               {connectItems.map((item) => (
                 <a
                   key={`${item.label}-${item.href}`}
                   href={item.href}
                   target={item.external ? "_blank" : undefined}
                   rel={item.external ? "noreferrer" : undefined}
-                  className="hover:opacity-100 hover:underline"
+                  className="hover:text-[#D89A72]"
                 >
                   {item.label}
                 </a>
@@ -189,7 +189,7 @@ export default function Footer({
       )}
 
       <div
-        className="py-5 text-center text-xs opacity-55"
+        className="py-5 text-center text-xs opacity-65"
         style={{ borderTop: `1px solid ${palette.border}` }}
       >
         {copyright}

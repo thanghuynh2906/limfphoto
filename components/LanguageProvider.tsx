@@ -15,21 +15,26 @@ const LanguageContext = createContext<LanguageContextValue>({
   t: DICT.vi,
 });
 
+function applyLangDom(lang: Lang) {
+  document.documentElement.lang = lang;
+  document.documentElement.setAttribute("data-lang", lang);
+  document.body.setAttribute("data-lang", lang);
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("vi");
 
   useEffect(() => {
     const saved = window.localStorage.getItem("limfphoto-lang");
-    if (saved === "vi" || saved === "en") {
-      queueMicrotask(() => setLangState(saved));
-      document.documentElement.lang = saved;
-    }
+    const initial: Lang = saved === "en" ? "en" : "vi";
+    queueMicrotask(() => setLangState(initial));
+    applyLangDom(initial);
   }, []);
 
   const setLang = (next: Lang) => {
     setLangState(next);
     window.localStorage.setItem("limfphoto-lang", next);
-    document.documentElement.lang = next;
+    applyLangDom(next);
   };
 
   return (

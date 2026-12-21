@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Lora, Be_Vietnam_Pro } from "next/font/google";
+import { Cormorant_Garamond, Plus_Jakarta_Sans, Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
 
-const playfair = Playfair_Display({
+const cormorant = Cormorant_Garamond({
   subsets: ["vietnamese", "latin"],
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   display: "swap",
-  variable: "--font-playfair",
+  variable: "--font-cormorant",
 });
 
-const lora = Lora({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["vietnamese", "latin"],
   weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
   display: "swap",
-  variable: "--font-lora",
+  variable: "--font-jakarta",
 });
 
 const beVietnam = Be_Vietnam_Pro({
@@ -32,7 +31,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${playfair.variable} ${lora.variable} ${beVietnam.variable}`}>
+    <html
+      lang="vi"
+      className={`${cormorant.variable} ${jakarta.variable} ${beVietnam.variable}`}
+    >
       <body className="bg-paper text-ink font-sans antialiased selection:bg-amber-accent selection:text-paper">
         {children}
       </body>

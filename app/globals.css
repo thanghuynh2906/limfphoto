@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-paper: #F5F1EA;
-  --color-sand: #EAE3D7;
-  --color-espresso: #1A1715;
-  --color-ink: #1F1C19;
-  --color-taupe: #6E655D;
-  --color-amber-accent: #9C6644;
+  --color-paper: #F4EFE8;
+  --color-sand: #E8DFD3;
+  --color-espresso: #231B16;
+  --color-ink: #231B16;
+  --color-taupe: #6B5D54;
+  --color-amber-accent: #B86B43;
 
-  --font-serif: var(--font-playfair), var(--font-be-vietnam), sans-serif;
-  --font-sans: var(--font-be-vietnam), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-cormorant), var(--font-be-vietnam), sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-be-vietnam), system-ui, sans-serif;
 }
 
 html {
@@ -17,18 +17,27 @@ html {
 }
 
 body {
-  font-family: var(--font-be-vietnam), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-jakarta), var(--font-be-vietnam), system-ui, sans-serif;
+  background-color: #F4EFE8;
+  color: #231B16;
+  text-rendering: optimizeLegibility;
 }
 
 [data-font-style="modern"] .font-serif {
-  font-family: var(--font-be-vietnam), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-jakarta), var(--font-be-vietnam), system-ui, sans-serif;
   letter-spacing: -0.02em;
 }
 
 [data-font-style="classic"] .font-serif {
-  font-family: var(--font-lora), var(--font-be-vietnam), serif;
+  font-family: var(--font-cormorant), var(--font-be-vietnam), serif;
 }
 
 [data-font-style="editorial"] .font-serif {
-  font-family: var(--font-playfair), var(--font-be-vietnam), serif;
+  font-family: var(--font-cormorant), var(--font-be-vietnam), serif;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #B86B43;
+  outline-offset: 2px;
 }
