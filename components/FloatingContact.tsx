@@ -21,46 +21,48 @@ export default function FloatingContact({ profile }: { profile: Profile | null }
   const telHref = digits.length >= 9 ? `tel:${digits}` : "/about#contact";
   const igHref = profile?.instagramMain || "https://www.instagram.com/limf.photo/";
 
+  const rowClass =
+    "group flex w-full items-center justify-between px-4 py-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/85 transition-colors hover:bg-sand/55 hover:text-amber-accent";
+
   return (
     <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
       {open && (
-        <div className="flex flex-col items-end gap-2">
-          <a
-            href={zaloHref}
-            target={zaloHref.startsWith("http") ? "_blank" : undefined}
-            rel={zaloHref.startsWith("http") ? "noreferrer" : undefined}
-            className="flex items-center gap-2.5 border border-ink/15 bg-paper px-4 py-2.5 text-xs uppercase tracking-[0.14em] text-ink shadow-md transition hover:border-amber-accent hover:text-amber-accent"
-          >
-            <span>{t.floating.zalo}</span>
-            <MessageCircle size={15} />
-          </a>
+        <div className="w-52 overflow-hidden rounded-2xl border border-ink/10 bg-paper/95 shadow-[0_12px_32px_rgba(35,27,22,0.10)] backdrop-blur-md">
+          <div className="divide-y divide-ink/8">
+            <a
+              href={zaloHref}
+              target={zaloHref.startsWith("http") ? "_blank" : undefined}
+              rel={zaloHref.startsWith("http") ? "noreferrer" : undefined}
+              className={rowClass}
+            >
+              <span>{t.floating.zalo}</span>
+              <MessageCircle size={15} className="shrink-0 text-taupe transition-colors group-hover:text-amber-accent" />
+            </a>
 
-          <a
-            href={telHref}
-            className="flex items-center gap-2.5 border border-ink/15 bg-paper px-4 py-2.5 text-xs uppercase tracking-[0.14em] text-ink shadow-md transition hover:border-amber-accent hover:text-amber-accent"
-          >
-            <span>{t.floating.call}</span>
-            <Phone size={15} />
-          </a>
+            <a href={telHref} className={rowClass}>
+              <span>{t.floating.call}</span>
+              <Phone size={15} className="shrink-0 text-taupe transition-colors group-hover:text-amber-accent" />
+            </a>
 
-          <a
-            href={igHref}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-2.5 border border-ink/15 bg-paper px-4 py-2.5 text-xs uppercase tracking-[0.14em] text-ink shadow-md transition hover:border-amber-accent hover:text-amber-accent"
-          >
-            <span>@limf.photo</span>
-            <InstagramIcon size={15} />
-          </a>
+            <a
+              href={igHref}
+              target="_blank"
+              rel="noreferrer"
+              className={rowClass}
+            >
+              <span>@limf.photo</span>
+              <InstagramIcon size={15} className="shrink-0 text-taupe transition-colors group-hover:text-amber-accent" />
+            </a>
 
-          <Link
-            href="/about#contact"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2.5 border border-ink/15 bg-paper px-4 py-2.5 text-xs uppercase tracking-[0.14em] text-ink shadow-md transition hover:border-amber-accent hover:text-amber-accent"
-          >
-            <span>{t.floating.book}</span>
-            <Calendar size={15} />
-          </Link>
+            <Link
+              href="/about#contact"
+              onClick={() => setOpen(false)}
+              className={rowClass}
+            >
+              <span>{t.floating.book}</span>
+              <Calendar size={15} className="shrink-0 text-taupe transition-colors group-hover:text-amber-accent" />
+            </Link>
+          </div>
         </div>
       )}
 
@@ -68,9 +70,9 @@ export default function FloatingContact({ profile }: { profile: Profile | null }
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? t.floating.close : t.floating.open}
-        className="flex items-center gap-2 bg-espresso px-4 py-3 text-xs uppercase tracking-[0.16em] text-paper shadow-lg transition hover:bg-amber-accent"
+        className="flex items-center gap-2 rounded-full bg-espresso/95 px-5 py-3 text-[11px] font-medium uppercase tracking-[0.16em] text-paper shadow-[0_8px_24px_rgba(35,27,22,0.18)] backdrop-blur-sm transition-all hover:bg-amber-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
       >
-        {open ? <X size={16} /> : <MessageCircle size={16} />}
+        {open ? <X size={15} /> : <MessageCircle size={15} />}
         <span>{open ? t.floating.close : t.floating.open}</span>
       </button>
     </div>
